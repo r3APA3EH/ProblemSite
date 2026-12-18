@@ -10,6 +10,22 @@ import Link from "next/link";
 import { use } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+
+/**
+ * Returns true if a hex color is light enough that dark text is more readable
+ * than white text (avoids unreadable badges on #00FF00 / #0000FF / #FF00FF).
+ */
+function isLightColor(hex) {
+    if (typeof hex !== "string" || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) {
+        return false;
+    }
+    const h = hex.replace("#", "");
+    const r = parseInt(h.length === 3 ? h[0] + h[0] : h.slice(0, 2), 16);
+    const g = parseInt(h.length === 3 ? h[1] + h[1] : h.slice(2, 4), 16);
+    const b = parseInt(h.length === 3 ? h[2] + h[2] : h.slice(4, 6), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5;
+}
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -142,8 +158,11 @@ export default function EventPage({ params }) {
 
                 {/* Category badge */}
                 <Badge
-                    className="absolute top-6 right-6 text-white text-sm px-4 py-2"
-                    style={{ backgroundColor: category ? category.color : "#000000" }}
+                    className="absolute top-6 right-6 text-sm px-4 py-2"
+                    style={{
+                        backgroundColor: category ? category.color : "#000000",
+                        color: category && isLightColor(category.color) ? "#1f2937" : "#ffffff",
+                    }}
                 >
                     {category ? category.name : ""}
                 </Badge>
@@ -240,7 +259,7 @@ export default function EventPage({ params }) {
                                         <span className="font-semibold text-red-700">{"Мест нет"}</span>
                                     </p>
                                 ) : (
-                                    <p className="text-center text-sm text-gray-500 mb-4">Свободных мест: <span className="font-semibold text-indigo-600">{event.maxParticipants - inscriptions.length * 2}</span>
+                                    <p className="text-center text-sm text-gray-500 mb-4">Свободных мест: <span className="font-semibold text-indigo-600">{spotsLeft}</span>
                                     </p>
                                 )}
 

@@ -68,6 +68,10 @@ const PUBLIC_PATHS = [
  */
 function isPublicPath(pathname) {
     if (pathname === '/events/new') return false;
+    // Static assets served from public/ (e.g. /grid.svg, /favicon.ico) and
+    // any path with a file extension must never be redirected to /login:
+    // they are not protected routes, only missing files return 404.
+    if (/\.[a-z0-9]+$/i.test(pathname)) return true;
     return PUBLIC_PATHS.some(publicPath => publicPath === '/' ? pathname === '/' : pathname === publicPath || pathname.startsWith(publicPath.endsWith('/') ? publicPath : `${publicPath}/`));
 }
 

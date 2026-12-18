@@ -25,6 +25,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 /**
+ * Returns true if a hex color is light enough that dark text is more readable
+ * than white text (avoids unreadable badges on #00FF00 / #0000FF / #FF00FF).
+ * Uses the standard luminance approximation; threshold 0.5 keeps green/blue/
+ * magenta badges readable while leaving dark backgrounds on white text.
+ */
+function isLightColor(hex) {
+    if (typeof hex !== "string" || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) {
+        return false;
+    }
+    const h = hex.replace("#", "");
+    const r = parseInt(h.length === 3 ? h[0] + h[0] : h.slice(0, 2), 16);
+    const g = parseInt(h.length === 3 ? h[1] + h[1] : h.slice(2, 4), 16);
+    const b = parseInt(h.length === 3 ? h[2] + h[2] : h.slice(4, 6), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5;
+}
+
+/**
  * Carte d'événement - Affichage complet pour grilles et listes
  *
  * Affiche :
@@ -122,7 +140,10 @@ export default function EventCard({ id }) {
                 {/* Badge catégorie - positionné en haut à gauche */}
                 <Badge
                     className="absolute top-3 left-3 text-white"
-                    style={{ backgroundColor: category ? category.color : "#000000" }}
+                    style={{
+                        backgroundColor: category ? category.color : "#000000",
+                        color: category && isLightColor(category.color) ? "#1f2937" : "#ffffff",
+                    }}
                 >
                     {category ? category.name : ""}
                 </Badge>
