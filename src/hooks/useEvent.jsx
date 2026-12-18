@@ -171,7 +171,7 @@ export const useEventsFiltered = () => {
             // ─────────────────────────────────────────────────────
             .filter((event) => {
                 // Pas de filtre sélectionné = on garde tout
-                if (!categoryFilter || categoryFilter === 'all' || searchFilter) return true;
+                if (!categoryFilter || categoryFilter === 'all') return true;
 
                 // Comparaison stricte (string vs string)
                 return String(event.category) === String(categoryFilter);

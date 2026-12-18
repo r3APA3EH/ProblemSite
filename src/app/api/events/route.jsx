@@ -208,7 +208,7 @@ export async function POST(request) {
         // Build the new event object from the validated body and a fresh UUID
         const newEvent = {
             ...validation.data,    // Use the validated (and trimmed) data, not the raw body
-            time: `${String((hour + 1) % 24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+            time: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
             id: uuidv4(),          // Generate a unique identifier for this event
         };
 

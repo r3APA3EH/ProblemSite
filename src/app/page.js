@@ -44,13 +44,13 @@ export default function Home() {
 
     /**
      * Filtre et trie les événements pour afficher les 3 prochains
-     * - Filtre : date >= aujourd'hui (événements futurs uniquement)
-     * - Tri : par date croissante (le plus proche en premier)
+     * - Filtre : date ET heure dans le futur (événements futurs uniquement)
+     * - Tri : par date+heure croissante (le plus proche en premier)
      * - Limite : 3 événements maximum
      */
     const upcomingEvents = events
-        ?.filter(event => new Date(event.date) >= new Date())
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        ?.filter(event => new Date(`${event.date} ${event.time}`).getTime() > new Date().getTime())
+        .sort((a, b) => new Date(`${a.date} ${a.time}`) - new Date(`${b.date} ${b.time}`))
         .slice(0, 3);
 
     return (
